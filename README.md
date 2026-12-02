@@ -24,3 +24,8 @@ Marks are fine, but lack some features. They are not persisted between sessions,
 they are shared across all projects and jumping to a marks always goes to the
 spot the mark was set, which can be annoying if you've started working someplace
 else. Harpoon also has a nicer ui for interacting with saved files.
+
+## Roadmap
+
+- [x] Store entries using index instead of position
+- [ ] Update quick menu to be compatible with indexes
