@@ -27,6 +27,7 @@ end
 --- @class HarpoonNavOptions
 --- @field ui_nav_wrap? boolean
 
+-- Returns the index of the first item that matches elements, or -1 if no match is found
 ---@param items any[]
 ---@param element any
 ---@param config HarpoonPartialConfigItem?
@@ -131,31 +132,32 @@ function HarpoonList:replace_at(idx, item)
 end
 
 ---@param item? HarpoonListItem
-function HarpoonList:add(item)
+function HarpoonList:add(item, key)
     item = item or self.config.create_list_item(self.config)
+    self.items[key] = item
 
-    local index = index_of(self.items, self._length, item, self.config)
-    Logger:log("HarpoonList:add", { item = item, index = index })
+    -- local index = index_of(self.items, self._length, item, self.config)
+    -- Logger:log("HarpoonList:add", { item = item, index = index })
+    --
+    -- if index == -1 then
+    --     local idx = self._length + 1
+    --     for i = 1, self._length + 1 do
+    --         if self.items[i] == nil then
+    --             idx = i
+    --             break
+    --         end
+    --     end
+    --
+    --     self.items[idx] = item
+    --     if idx > self._length then
+    --         self._length = idx
+    --     end
 
-    if index == -1 then
-        local idx = self._length + 1
-        for i = 1, self._length + 1 do
-            if self.items[i] == nil then
-                idx = i
-                break
-            end
-        end
-
-        self.items[idx] = item
-        if idx > self._length then
-            self._length = idx
-        end
-
-        Extensions.extensions:emit(
-            Extensions.event_names.ADD,
-            { list = self, item = item, idx = idx }
-        )
-    end
+    --FIXME: fix events
+    Extensions.extensions:emit(
+        Extensions.event_names.ADD,
+        { list = self, item = item, idx = key }
+    )
 
     return self
 end
