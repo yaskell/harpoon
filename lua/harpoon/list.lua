@@ -287,12 +287,14 @@ function HarpoonList:resolve_displayed(displayed, length)
     end
 end
 
-function HarpoonList:select(index, options)
-    local item = self.items[index]
+function HarpoonList:select(key, options)
+    key = tostring(key)
+    local item = self.items[key]
+
     if item or self.config.select_with_nil then
         Extensions.extensions:emit(
             Extensions.event_names.SELECT,
-            { list = self, item = item, idx = index }
+            { list = self, item = item, idx = key, key = key }
         )
         self.config.select(item, self, options)
     end
