@@ -67,7 +67,7 @@ end
 
 --- @class HarpoonItem
 --- @field value string
---- @field context any
+--- @field context { col: integer, row: integer }
 
 --- @class HarpoonList
 --- @field config HarpoonPartialConfigItem
@@ -341,27 +341,17 @@ function HarpoonList:display()
     return out
 end
 
---- @return string[]
+---@return HarpoonItem[]
 function HarpoonList:encode()
-    local out = {}
-    for k, v in pairs(self.items) do
-        out[k] = self.config.encode(v)
-    end
-
-    return out
+    return self.items
 end
 
 --- @return HarpoonList
 --- @param list_config HarpoonPartialConfigItem
 --- @param name string
---- @param items string[]
+--- @param items HarpoonItem[]
 function HarpoonList.decode(list_config, name, items)
-    local list_items = {}
-    for k, item in pairs(items) do
-        list_items[k] = item ~= vim.NIL and list_config.decode(item) or nil
-    end
-
-    return HarpoonList:new(list_config, name, list_items)
+    return HarpoonList:new(list_config, name, items)
 end
 
 return HarpoonList
