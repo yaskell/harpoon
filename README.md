@@ -29,3 +29,75 @@ else. Harpoon also has a nicer ui for interacting with saved files.
 
 - [x] Store entries using index instead of position
 - [ ] Update quick menu to be compatible with indexes
+
+## Setup
+
+You can use the following configuration to install using Lazy and configure with
+marks-like keybindings:
+
+```lua
+local function harpoon_keys()
+    local keys = {}
+
+    local function add_key(key)
+        table.insert(keys, {
+            "m" .. key,
+            function()
+                local list = require("harpoon"):list()
+                local file = vim.fn.expand("%:p")
+                local item = list.config.create_list_item(list.config, file)
+
+                list:add(item, key)
+                vim.notify("Harpooned " .. file .. " to key " .. key)
+            end,
+            desc = "Harpoon add " .. key,
+        })
+
+        table.insert(keys, {
+            "'" .. key,
+            function()
+                local list = require("harpoon"):list()
+                local item = list.items[key]
+
+                if not item then
+                    vim.notify("No file stored for key " .. key, vim.log.levels.INFO)
+                    return
+                end
+
+                list:select(key)
+            end,
+            desc = "Harpoon go to " .. key,
+        })
+    end
+
+    for i = 1, 9 do
+        add_key(tostring(i))
+    end
+
+    for c = string.byte("a"), string.byte("z") do
+        add_key(string.char(c))
+    end
+
+    return keys
+end
+
+return {
+    "yaskell/harpoon",
+    dependencies = { "nvim-lua/plenary.nvim" },
+
+    lazy = true,
+    keys = vim.list_extend(harpoon_keys(), {
+        {
+            "<leader>h",
+            function()
+                require("harpoon").ui:toggle_quick_menu(require("harpoon"):list())
+            end,
+            desc = "View Harpoon list",
+        },
+    }),
+
+    config = function()
+        require("harpoon"):setup()
+    end,
+}
+```
